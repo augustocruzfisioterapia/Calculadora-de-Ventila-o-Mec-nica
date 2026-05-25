@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ventila Beira-Leito - Calculadora para VM</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* RESET E CONFIGURAÇÕES GERAIS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #1a5f7a;
+            --primary-dark: #0c4a6e;
+            --primary-light: #2d8da8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --border: #e2e8f0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0c2461 0%, #1a5f7a 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 0;
+            line-height: 1.6;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 30px rgba(0,0,0,0.3);
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* CABEÇALHO */
+        .app-header {
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            color: white;
+            padding: 20px 25px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .logo-container {
+            position: relative;
+            width: 60px;
+            height: 60px;
+        }
+        
+        .logo-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            object-fit: contain;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 10px;
+        }
+        
+        .logo-fallback {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .app-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .app-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .professional-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .tag {
+            background: rgba(255,255,255,0.15);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* SEÇÃO DE CÁLCULOS */
+        .calculators-section {
+            padding: 25px;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        .calculators-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .calc-card {
+            background: var(--light);
+            border: 2px solid var(--border);
+            border-radius: 15px;
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            min-height: 140px;
+        }
+        
+        .calc-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(26, 95, 122, 0.15);
+        }
+        
+        .calc-card.active {
+            background: linear-gradient(135deg, #e8f4fc, #d4e7f7);
+            border-color: var(--primary);
+            box-shadow: 0 8px 20px rgba(26, 95, 122, 0.2);
+        }
+        
+        .calc-icon-container {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: white;
+            margin-bottom: 12px;
+        }
+        
+        .calc-name {
+            font-weight: 600;
+            color: var(--primary-dark);
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+        
+        .calc-desc {
+            font-size: 12px;
+            color: var(--gray);
+        }
+        
+        /* ÁREA DE CÁLCULO */
+        .calculation-area {
+            background: white;
+            border-radius: 20px;
+            padding: 0;
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        
+        .calc-header {
+            background: linear-gradient(to right, #f0f9ff, #e8f4fc);
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .calc-title {
+            color: var(--primary-dark);
+            font-size: 20px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .calc-formula {
+            color: var(--primary);
+            font-family: 'Courier New', monospace;
+            background: rgba(26, 95, 122, 0.1);
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-top: 10px;
+            border-left: 3px solid var(--primary);
+        }
+        
+        .inputs-container {
+            padding: 25px;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .input-wrapper {
+            position: relative;
+        }
+        
+        .number-input {
+            width: 100%;
+            padding: 18px 20px;
+            padding-right: 80px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 500;
+            background: var(--light);
+            transition: all 0.3s;
+            -moz-appearance: textfield;
+        }
+        
+        .number-input::-webkit-outer-spin-button,
+        .number-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        .number-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(26, 95, 122, 0.15);
+            background: white;
+        }
+        
+        .input-unit {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-weight: 600;
+            background: rgba(26, 95, 122, 0.1);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .select-input {
+            width: 100%;
+            padding: 18px 20px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 16px;
+            background: var(--light);
+            color: var(--dark);
+            cursor: pointer;
+            transition: all 0.3s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%231a5f7a' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            background-size: 16px;
+        }
+        
+        .select-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(26, 95, 122, 0.15);
+            background-color: white;
+        }
+        
+        .calculate-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(to right, var(--secondary), #34d399);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 10px;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(16, 185, 129, 0.4);
+        }
+        
+        .calculate-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        /* ÁREA DE RESULTADOS */
+        .results-section {
+            background: linear-gradient(135deg, #f0f9ff, #e6f7ff);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 25px;
+            border: 2px solid #bae6fd;
+            display: none;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .results-title {
+            color: var(--primary-dark);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .clear-btn {
+            background: var(--light);
+            border: 1px solid var(--border);
+            color: var(--gray);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+        }
+        
+        .clear-btn:hover {
+            background: #e2e8f0;
+        }
+        
+        .result-display {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .result-value {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .result-unit {
+            font-size: 20px;
+            color: var(--primary-light);
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+        
+        .result-interpretation {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid var(--secondary);
+            text-align: left;
+        }
+        
+        .interpretation-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-dark);
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .interpretation-text {
+            color: var(--dark);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        
+        /* ÁREA DE INFORMAÇÕES */
+        .info-section {
+            padding: 0 25px 25px;
+        }
+        
+        .info-card {
+            background: var(--light);
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        
+        .info-card.disclaimer {
+            border-left: 5px solid var(--warning);
+            background: linear-gradient(135deg, #fef3c7, #fef9c3);
+        }
+        
+        .info-card.credits {
+            border-left: 5px solid var(--secondary);
+        }
+        
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        .card-title i {
+            font-size: 20px;
+        }
+        
+        .disclaimer-list {
+            padding-left: 20px;
+            margin: 15px 0;
+        }
+        
+        .disclaimer-list li {
+            margin-bottom: 10px;
+            color: var(--dark);
+            font-size: 15px;
+        }
+        
+        .highlight-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-weight: 600;
+            color: #92400e;
+        }
+        
+        /* SEÇÃO DESENVOLVEDOR CORRIGIDA */
+        .developer-profile {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .developer-photo-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            flex-shrink: 0;
+        }
+        
+        .developer-photo {
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        }
+        
+        .developer-avatar-fallback {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: white;
+            border: 4px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .developer-info {
+            flex: 1;
+            min-width: 0; /* Previne que o texto ultrapasse o container */
+        }
+        
+        .developer-info h3 {
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        
+        .developer-role {
+            color: var(--secondary);
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 16px;
+            padding: 5px 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 8px;
+            display: inline-block;
+        }
+        
+        .contact-info {
+            color: var(--dark);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        
+        .contact-info p {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .contact-info i {
+            width: 20px;
+            color: var(--primary);
+            text-align: center;
+        }
+        
+        .version-info {
+            text-align: center;
+            color: var(--gray);
+            font-size: 13px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+        
+        /* RODAPÉ */
+        .app-footer {
+            background: var(--primary-dark);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .footer-text {
+            font-size: 14px;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+        
+        .footer-copyright {
+            margin-top: 15px;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        
+        /* RESPONSIVIDADE */
+        @media (max-width: 480px) {
+            .app-container {
+                max-width: 100%;
+                min-height: 100vh;
+            }
+            
+            .calculators-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .app-title h1 {
+                font-size: 22px;
+            }
+            
+            .calc-card {
+                min-height: 120px;
+                padding: 15px;
+            }
+            
+            .result-value {
+                font-size: 42px;
+            }
+            
+            .developer-profile {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 20px;
+            }
+            
+            .developer-photo-container {
+                width: 140px;
+                height: 140px;
+            }
+            
+            .developer-info {
+                width: 100%;
+            }
+            
+            .contact-info p {
+                justify-content: center;
+            }
+            
+            .inputs-container, .results-section, .info-section {
+                padding: 20px;
+            }
+        }
+        
+        /* ANIMAÇÕES */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        /* MENSAGENS */
+        .message {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 25px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: messageSlide 0.3s ease, messageSlide 0.3s ease 2.7s reverse forwards;
+        }
+        
+        .message.success {
+            background: linear-gradient(to right, var(--secondary), #34d399);
+        }
+        
+        .message.error {
+            background: linear-gradient(to right, #ef4444, #f87171);
+        }
+        
+        @keyframes messageSlide {
+            from { transform: translateX(-50%) translateY(-30px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+        
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--light);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- CABEÇALHO COM LOGO -->
+        <header class="app-header">
+            <div class="logo-section">
+                <div class="logo-container">
+                    <!-- LOGO - SUBSTITUA O src PELA SUA IMAGEM -->
+                    <img src="logo-ventila.png" alt="Logo Ventila Beira-Leito" class="logo-img" 
+                         onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';">
+                    <div class="logo-fallback" id="logoFallback">
+                        <i class="fas fa-lungs"></i>
+                    </div>
+                </div>
+                <div class="app-title">
+                    <h1>Ventila Beira-Leito</h1>
+                    <p class="app-subtitle">Calculadora para Ventilação Mecânica</p>
+                </div>
+            </div>
+            
+            <div class="professional-tags">
+                <span class="tag"><i class="fas fa-heartbeat"></i> Fisioterapeutas</span>
+                <span class="tag"><i class="fas fa-user-nurse"></i> Enfermeiros</span>
+                <span class="tag"><i class="fas fa-user-md"></i> Médicos</span>
+            </div>
+        </header>
+
+        <!-- MENU DE CÁLCULOS -->
+        <section class="calculators-section">
+            <h2 class="section-title">
+                <i class="fas fa-calculator"></i> Selecione o Cálculo
+            </h2>
+            
+            <div class="calculators-grid" id="calculatorsMenu">
+                <!-- Os botões serão criados pelo JavaScript -->
+            </div>
+        </section>
+
+        <!-- ÁREA DE CÁLCULO (INICIALMENTE OCULTA) -->
+        <div class="calculation-area" id="calculationArea" style="display: none;">
+            <div class="calc-header">
+                <h2 class="calc-title" id="calcTitle">
+                    <i class="fas fa-weight"></i> Peso Ideal (IBW)
+                </h2>
+                <div class="calc-formula" id="calcFormula">
+                    IBW masculino: 50 + 0.91 × (Altura - 152.4) cm | Feminino: 45.5 + 0.91 × (Altura - 152.4) cm
+                </div>
+            </div>
+            
+            <div class="inputs-container" id="inputsContainer">
+                <!-- Os inputs serão criados dinamicamente -->
+            </div>
+            
+            <div class="inputs-container">
+                <button class="calculate-btn" id="calculateBtn">
+                    <i class="fas fa-calculator"></i> Calcular
+                </button>
+            </div>
+        </div>
+
+        <!-- ÁREA DE RESULTADOS (INICIALMENTE OCULTA) -->
+        <div class="results-section" id="resultsSection">
+            <div class="results-header">
+                <h3 class="results-title">
+                    <i class="fas fa-chart-line"></i> Resultado
+                </h3>
+                <button class="clear-btn" id="clearBtn">
+                    <i class="fas fa-redo"></i> Limpar
+                </button>
+            </div>
+            
+            <div class="result-display" id="resultDisplay">
+                <div class="result-value" id="resultValue">0.0</div>
+                <div class="result-unit" id="resultUnit">kg</div>
+                
+                <div class="result-interpretation">
+                    <div class="interpretation-title">
+                        <i class="fas fa-stethoscope"></i> Interpretação
+                    </div>
+                    <p class="interpretation-text" id="interpretationText">
+                        Peso ideal estimado para ventilação protetora
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÁREA DE INFORMAÇÕES -->
+        <section class="info-section">
+            <!-- DISCLAIMER -->
+            <div class="info-card disclaimer">
+                <h3 class="card-title">
+                    <i class="fas fa-exclamation-triangle"></i> Importante
+                </h3>
+                <p>Esta aplicação é uma <strong>ferramenta calculadora auxiliar</strong> e não substitui:</p>
+                <ul class="disclaimer-list">
+                    <li>A avaliação clínica completa do paciente</li>
+                    <li>A interpretação contextualizada dos resultados</li>
+                    <li>A tomada de decisão do profissional qualificado</li>
+                    <li>As diretrizes institucionais e protocolos vigentes</li>
+                </ul>
+                <div class="highlight-box">
+                    <i class="fas fa-info-circle"></i> Sempre correlacione os resultados com a condição clínica do paciente.
+                </div>
+            </div>
+
+            <!-- CRÉDITOS COM FOTO - CORRIGIDO -->
+            <div class="info-card credits">
+                <h3 class="card-title">
+                    <i class="fas fa-code"></i> Desenvolvimento
+                </h3>
+                
+                <div class="developer-profile">
+                    <div class="developer-photo-container">
+                        <!-- FOTO DO DESENVOLVEDOR COM FALLBACK MELHORADO -->
+                        <img src="https://files-upload-funfarme.s3.amazonaws.com/production/blog/271/img-9018.jpg" 
+                             alt="Augusto Cruz - Fisioterapeuta Intensivista" 
+                             class="developer-photo"
+                             onerror="this.onerror=null; this.style.display='none';">
+                        <div class="developer-avatar-fallback" style="display: none;">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                    </div>
+                    <div class="developer-info">
+                        <h3>Augusto Cruz</h3>
+                        <p class="developer-role">Fisioterapeuta Intensivista</p>
+                        <div class="contact-info">
+                            <p><i class="fas fa-envelope"></i> @augustocruzfisioterapia</p>
+                            <p><i class="fas fa-hospital"></i> Atuação em UTI Adulto</p>
+                            <p><i class="fas fa-chalkboard-teacher"></i> Professor de Ventilação Mecânica</p>
+                            <p><i class="fas fa-graduation-cap"></i> Especializado em Fisioterapia em Terapia Intensiva</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="version-info">
+                    Versão 1.0 • Desenvolvido para prática baseada em evidências<br>
+                    Última atualização: Janeiro 2026
+                </p>
+            </div>
+        </section>
+
+        <!-- RODAPÉ -->
+        <footer class="app-footer">
+            <p class="footer-text">
+                🫁 <strong>Ventila Beira-Leito</strong><br>
+                Calculadora para Profissionais de Saúde<br>
+                Uso exclusivo para fins educacionais e de apoio clínico
+            </p>
+            <p class="footer-copyright">
+                © 2026 Desenvolvido por Augusto Cruz - Fisioterapeuta Intensivista
+            </p>
+        </footer>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // DADOS DOS CÁLCULOS COM ÍCONES FONTAWESOME
+        const calculators = [
+            {
+                id: 'ibw',
+                title: 'Peso Ideal (IBW)',
+                icon: 'fas fa-weight',
+                formula: 'IBW masculino: 50 + 0.91 × (Altura - 152.4) cm | Feminino: 45.5 + 0.91 × (Altura - 152.4) cm',
+                description: 'Peso ideal baseado na altura e sexo biológico',
+                inputs: [
+                    {
+                        id: 'height',
+                        label: 'Altura',
+                        icon: 'fas fa-ruler-vertical',
+                        type: 'number',
+                        unit: 'cm',
+                        min: 100,
+                        max: 250,
+                        placeholder: 'Ex: 170',
+                        defaultValue: '170'
+                    },
+                    {
+                        id: 'gender',
+                        label: 'Sexo Biológico',
+                        icon: 'fas fa-venus-mars',
+                        type: 'select',
+                        options: [
+                            { value: 'male', label: 'Sexo biológico masculino' },
+                            { value: 'female', label: 'Sexo biológico feminino' }
+                        ],
+                        defaultValue: 'male'
+                    }
+                ],
+                calculate: function(data) {
+                    const height = parseFloat(data.height);
+                    const isMale = data.gender === 'male';
+                    
+                    if (isMale) {
+                        return 50 + 0.91 * (height - 152.4);
+                    } else {
+                        return 45.5 + 0.91 * (height - 152.4);
+                    }
+                },
+                getResultText: function(result) {
+                    return {
+                        value: result.toFixed(1),
+                        unit: 'kg',
+                        interpretation: `Peso ideal estimado para ventilação protetora. Recomenda-se usar este valor para cálculo do volume corrente (4-8 mL/kg).`
+                    };
+                }
+            },
+            {
+                id: 'vt',
+                title: 'Volume Corrente',
+                icon: 'fas fa-wind',
+                formula: 'VT = Peso Ideal × (4-8 mL/kg)',
+                description: 'Volume Corrente baseado no peso predito',
+                inputs: [
+                    {
+                        id: 'ibw',
+                        label: 'Peso Ideal (IBW)',
+                        icon: 'fas fa-weight',
+                        type: 'number',
+                        unit: 'kg',
+                        min: 30,
+                        max: 150,
+                        placeholder: 'Ex: 70',
+                        defaultValue: '70'
+                    },
+                    {
+                        id: 'targetRange',
+                        label: 'Faixa Alvo',
+                        icon: 'fas fa-sliders-h',
+                        type: 'select',
+                        options: [
+                            { value: '4', label: '4 mL/kg' },
+                            { value: '6', label: '6 mL/kg' },
+                            { value: '7', label: '7 mL/kg' },
+                            { value: '8', label: '8 mL/kg' }
+                        ],
+                        defaultValue: '6'
+                    }
+                ],
+                calculate: function(data) {
+                    const ibw = parseFloat(data.ibw);
+                    const target = parseFloat(data.targetRange);
+                    return ibw * target;
+                },
+                getResultText: function(result) {
+                    return {
+                        value: Math.round(result),
+                        unit: 'mL',
+                        interpretation: `Volume corrente alvo para ventilação protetora. Ajuste conforme a complacência pulmonar e pressão de platô.`
+                    };
+                }
+            },
+            {
+                id: 'dp',
+                title: 'Driving Pressure',
+                icon: 'fas fa-tachometer-alt',
+                formula: 'DP = Pressão de Platô - PEEP Total',
+                description: 'Pressão de Distensão Inspiratória dos Alvéolos',
+                inputs: [
+                    {
+                        id: 'plateau',
+                        label: 'Pressão de Platô',
+                        icon: 'fas fa-arrow-up',
+                        type: 'number',
+                        unit: 'cmH₂O',
+                        min: 0,
+                        max: 50,
+                        placeholder: 'Ex: 28',
+                        defaultValue: '28'
+                    },
+                    {
+                        id: 'peep',
+                        label: 'PEEP Total',
+                        icon: 'fas fa-compress-arrows-alt',
+                        type: 'number',
+                        unit: 'cmH₂O',
+                        min: 0,
+                        max: 30,
+                        placeholder: 'Ex: 10',
+                        defaultValue: '10'
+                    }
+                ],
+                calculate: function(data) {
+                    const plateau = parseFloat(data.plateau);
+                    const peep = parseFloat(data.peep);
+                    return plateau - peep;
+                },
+                getResultText: function(result) {
+                    let interpretation = '';
+                    if (result < 13) {
+                        interpretation = 'Dentro da faixa protetora (< 15 cmH₂O).';
+                    } else if (result <= 15) {
+                        interpretation = 'Limítrofe. Considere ajustar PEEP ou volume corrente.';
+                    } else {
+                        interpretation = 'Elevado (> 15 cmH₂O). Reavalie parâmetros para reduzir risco de VILI.';
+                    }
+                    
+                    return {
+                        value: result.toFixed(1),
+                        unit: 'cmH₂O',
+                        interpretation: interpretation
+                    };
+                }
+            },
+            {
+                id: 'pmus',
+                title: 'PMUS',
+                icon: 'fas fa-dumbbell',
+                formula: 'PMUS = -3/4 × ΔPocc',
+                description: 'Pressão muscular inspiratória',
+                inputs: [
+                    {
+                        id: 'dpocc',
+                        label: 'ΔP Oclusão',
+                        icon: 'fas fa-wave-square',
+                        type: 'number',
+                        unit: 'cmH₂O',
+                        min: 0,
+                        max: 30,
+                        placeholder: 'Ex: 12',
+                        defaultValue: '12'
+                    }
+                ],
+                calculate: function(data) {
+                    const dpocc = parseFloat(data.dpocc);
+                    return -0.75 * dpocc;
+                },
+                getResultText: function(result) {
+                    const absResult = Math.abs(result);
+                    let interpretation = '';
+                    
+                    if (absResult <= 9) {
+                        interpretation = 'Esforço respiratório adequado.';
+                    } else if (absResult <= 12) {
+                        interpretation = 'Esforço moderado. Monitorar.';
+                    } else {
+                        interpretation = 'Esforço acentuado. Avaliar necessidade de suporte.';
+                    }
+                    
+                    return {
+                        value: result.toFixed(1),
+                        unit: 'cmH₂O',
+                        interpretation: interpretation
+                    };
+                }
+            },
+            {
+                id: 'dptp',
+                title: 'DP Transpulmonar',
+                icon: 'fas fa-exchange-alt',
+                formula: 'DPtp = (Pico - PEEP) - 2/3 × ΔPocc',
+                description: 'Risco de P-SILI',
+                inputs: [
+                    {
+                        id: 'peak',
+                        label: 'Pressão de Pico',
+                        icon: 'fas fa-chart-line',
+                        type: 'number',
+                        unit: 'cmH₂O',
+                        min: 0,
+                        max: 60,
+                        placeholder: 'Ex: 35',
+                        defaultValue: '35'
+                    },
+                    {
+                        id: 'peep_tp',
+                        label: 'PEEP Total',
+                        icon: 'fas fa-compress-arrows-alt',
+                        type: 'number',
+                        unit: 'cmH₂O',
+                        min: 0,
+                        max: 30,
+                        placeholder: 'Ex: 10',
+                        defaultValue: '10'
+                    },
+                    {
+                        id: 'dpocc_tp',
+                        label: 'ΔP Oclusão',
+                        icon: 'fas fa-wave-square',
+                        type: 'number',
+                        unit: 'cmH₂O',
+                        min: 0,
+                        max: 30,
+                        placeholder: 'Ex: 12',
+                        defaultValue: '12'
+                    }
+                ],
+                calculate: function(data) {
+                    const peak = parseFloat(data.peak);
+                    const peep = parseFloat(data.peep_tp);
+                    const dpocc = parseFloat(data.dpocc_tp);
+                    return (peak - peep) - (2/3) * dpocc;
+                },
+                getResultText: function(result) {
+                    let interpretation = '';
+                    
+                    if (result <= 15) {
+                        interpretation = 'Dentro dos limites aceitáveis.';
+                    } else {
+                        interpretation = 'Elevado (> 15 cmH₂O). Risco aumentado de P-SILI.';
+                    }
+                    
+                    return {
+                        value: result.toFixed(1),
+                        unit: 'cmH₂O',
+                        interpretation: interpretation
+                    };
+                }
+            },
+            {
+                id: 'mp',
+                title: 'Mechanical Power',
+                icon: 'fas fa-bolt',
+                formula: 'MP = 0.098 × RR × VT × (PEEP + 0.5 × ΔP)',
+                description: 'Potência Mecânica sobre os pulmões',
+                inputs: [
+                    {
+                        id: 'rr',
+                        label: 'Frequência Respiratória',
+                        icon: 'fas fa-heartbeat',
+                        type: 'number',
+                        unit: 'bpm',
+                        min: 5,
+                        max: 40,
+                        placeholder: 'Ex: 20',
+                        defaultValue: '20'
+                    },
+                    {
+                        id: 'vt_mp',
+                        label: 'Volume Corrente',
+                        icon: 'fas fa-wind',
+                        type: 'number',
+                        unit: 'mL',
+                        min: 200,
+                        max: 1000,
+                        placeholder: 'Ex: 450',
+                        defaultValue: '450'
+                    },
+                    {
+                        id: 'peep_mp',
+                        label: 'PEEP',
+                        icon: 'fas fa-compress-arrows-alt',
+                        type: 'number',
+                        unit: 'cmH₂O',
+                        min: 0,
+                        max: 30,
+                        placeholder: 'Ex: 10',
+                        defaultValue: '10'
+                    },
+                    {
+                        id: 'deltaP',
+                        label: 'ΔP (Pplat - PEEP)',
+                        icon: 'fas fa-arrows-alt-h',
+                        type: 'number',
+                        unit: 'cmH₂O',
+                        min: 0,
+                        max: 30,
+                        placeholder: 'Ex: 15',
+                        defaultValue: '15'
+                    }
+                ],
+                calculate: function(data) {
+                    const rr = parseFloat(data.rr);
+                    const vt = parseFloat(data.vt_mp) / 1000; // converter para litros
+                    const peep = parseFloat(data.peep_mp);
+                    const deltaP = parseFloat(data.deltaP);
+                    return 0.098 * rr * vt * (peep + 0.5 * deltaP);
+                },
+                getResultText: function(result) {
+                    let interpretation = '';
+                    
+                    if (result <= 17) {
+                        interpretation = 'Dentro da normalidade (≤ 17 J/min).';
+                    } else if (result <= 22) {
+                        interpretation = 'Moderadamente elevado (18-22 J/min). Considerar otimização.';
+                    } else {
+                        interpretation = 'Elevado (> 22 J/min). Reavaliar parâmetros.';
+                    }
+                    
+                    return {
+                        value: result.toFixed(1),
+                        unit: 'J/min',
+                        interpretation: interpretation
+                    };
+                }
+            }
+        ];
+
+        // VARIÁVEIS GLOBAIS
+        let currentCalculator = null;
+        let calculationHistory = [];
+
+        // INICIALIZAÇÃO
+        document.addEventListener('DOMContentLoaded', function() {
+            initMenu();
+            setupEventListeners();
+            // Corrigir a exibição da foto do desenvolvedor
+            fixDeveloperPhoto();
+            showMessage('Bem-vindo ao Ventila Beira-Leito!', 'success');
+        });
+
+        // CORRIGIR FOTO DO DESENVOLVEDOR
+        function fixDeveloperPhoto() {
+            const photo = document.querySelector('.developer-photo');
+            const fallback = document.querySelector('.developer-avatar-fallback');
+            
+            // Verificar se a imagem carregou corretamente
+            if (photo.complete) {
+                if (photo.naturalHeight === 0) {
+                    // Imagem não carregou
+                    photo.style.display = 'none';
+                    if (fallback) fallback.style.display = 'flex';
+                }
+            } else {
+                // Adicionar listener para quando a imagem terminar de carregar
+                photo.addEventListener('load', function() {
+                    if (this.naturalHeight === 0) {
+                        this.style.display = 'none';
+                        if (fallback) fallback.style.display = 'flex';
+                    }
+                });
+                
+                // Se houver erro no carregamento
+                photo.addEventListener('error', function() {
+                    this.style.display = 'none';
+                    if (fallback) fallback.style.display = 'flex';
+                });
+            }
+        }
+
+        // INICIALIZAR MENU
+        function initMenu() {
+            const menuContainer = document.getElementById('calculatorsMenu');
+            
+            calculators.forEach((calc, index) => {
+                const card = document.createElement('div');
+                card.className = 'calc-card fade-in';
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.dataset.calcId = calc.id;
+                
+                card.innerHTML = `
+                    <div class="calc-icon-container">
+                        <i class="${calc.icon}"></i>
+                    </div>
+                    <div class="calc-name">${calc.title}</div>
+                    <div class="calc-desc">${calc.description}</div>
+                `;
+                
+                card.addEventListener('click', () => selectCalculator(calc.id));
+                menuContainer.appendChild(card);
+            });
+            
+            // Selecionar primeira calculadora por padrão
+            selectCalculator('ibw');
+        }
+
+        // SELECIONAR CALCULADORA
+        function selectCalculator(calcId) {
+            // Remover classe active de todos os cards
+            document.querySelectorAll('.calc-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            // Adicionar classe active ao card selecionado
+            const selectedCard = document.querySelector(`[data-calc-id="${calcId}"]`);
+            if (selectedCard) {
+                selectedCard.classList.add('active');
+                selectedCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            
+            // Encontrar a calculadora selecionada
+            const calculator = calculators.find(c => c.id === calcId);
+            if (!calculator) return;
+            
+            currentCalculator = calculator;
+            
+            // Atualizar interface
+            updateCalculatorUI(calculator);
+            
+            // Mostrar área de cálculo
+            document.getElementById('calculationArea').style.display = 'block';
+            
+            // Rolar para área de cálculo
+            setTimeout(() => {
+                document.getElementById('calculationArea').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start' 
+                });
+            }, 300);
+        }
+
+        // ATUALIZAR INTERFACE DA CALCULADORA
+        function updateCalculatorUI(calculator) {
+            // Atualizar título e fórmula
+            document.getElementById('calcTitle').innerHTML = 
+                `<i class="${calculator.icon}"></i> ${calculator.title}`;
+            document.getElementById('calcFormula').textContent = calculator.formula;
+            
+            // Criar inputs
+            const inputsContainer = document.getElementById('inputsContainer');
+            inputsContainer.innerHTML = '';
+            
+            calculator.inputs.forEach(input => {
+                const inputGroup = document.createElement('div');
+                inputGroup.className = 'input-group';
+                
+                let inputHTML = `
+                    <label class="input-label">
+                        <i class="${input.icon}"></i> ${input.label}
+                    </label>
+                    <div class="input-wrapper">
+                `;
+                
+                if (input.type === 'select') {
+                    inputHTML += `
+                        <select class="select-input" id="${input.id}">
+                            ${input.options.map(opt => 
+                                `<option value="${opt.value}" ${input.defaultValue === opt.value ? 'selected' : ''}>
+                                    ${opt.label}
+                                </option>`
+                            ).join('')}
+                        </select>
+                    `;
+                } else {
+                    inputHTML += `
+                        <input type="number" 
+                               class="number-input" 
+                               id="${input.id}"
+                               min="${input.min || ''}"
+                               max="${input.max || ''}"
+                               placeholder="${input.placeholder}"
+                               value="${input.defaultValue || ''}">
+                        <span class="input-unit">${input.unit}</span>
+                    `;
+                }
+                
+                inputHTML += `</div>`;
+                inputGroup.innerHTML = inputHTML;
+                inputsContainer.appendChild(inputGroup);
+            });
+        }
+
+        // CONFIGURAR EVENT LISTENERS
+        function setupEventListeners() {
+            // Botão calcular
+            document.getElementById('calculateBtn').addEventListener('click', performCalculation);
+            
+            // Botão limpar
+            document.getElementById('clearBtn').addEventListener('click', clearResults);
+            
+            // Permitir Enter nos inputs
+            document.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && currentCalculator) {
+                    performCalculation();
+                }
+            });
+        }
+
+        // REALIZAR CÁLCULO
+        function performCalculation() {
+            if (!currentCalculator) return;
+            
+            const inputs = {};
+            let isValid = true;
+            
+            // Coletar valores dos inputs
+            currentCalculator.inputs.forEach(input => {
+                const element = document.getElementById(input.id);
+                let value;
+                
+                if (input.type === 'select') {
+                    value = element.value;
+                } else {
+                    value = parseFloat(element.value);
+                    
+                    // Validação
+                    if (isNaN(value)) {
+                        showMessage(`Por favor, insira um valor válido para ${input.label}`, 'error');
+                        element.focus();
+                        element.style.borderColor = 'var(--danger)';
+                        isValid = false;
+                        return;
+                    }
+                    
+                    if ((input.min && value < input.min) || (input.max && value > input.max)) {
+                        showMessage(`${input.label} deve estar entre ${input.min} e ${input.max} ${input.unit}`, 'error');
+                        element.focus();
+                        element.style.borderColor = 'var(--danger)';
+                        isValid = false;
+                        return;
+                    }
+                    
+                    // Resetar borda se válido
+                    element.style.borderColor = '';
+                }
+                
+                inputs[input.id] = value;
+            });
+            
+            if (!isValid) return;
+            
+            try {
+                // Executar cálculo
+                const result = currentCalculator.calculate(inputs);
+                const resultText = currentCalculator.getResultText(result);
+                
+                // Exibir resultados
+                displayResults(resultText);
+                
+                // Adicionar ao histórico
+                addToHistory(currentCalculator.title, resultText);
+                
+                // Mostrar mensagem de sucesso
+                showMessage('Cálculo realizado com sucesso!', 'success');
+                
+                // Rolar para resultados
+                setTimeout(() => {
+                    document.getElementById('resultsSection').scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'start' 
+                    });
+                }, 100);
+                
+            } catch (error) {
+                showMessage('Erro ao realizar cálculo. Verifique os valores.', 'error');
+                console.error('Calculation error:', error);
+            }
+        }
+
+        // EXIBIR RESULTADOS
+        function displayResults(result) {
+            // Mostrar seção de resultados
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.style.display = 'block';
+            
+            // Atualizar valores
+            document.getElementById('resultValue').textContent = result.value;
+            document.getElementById('resultUnit').textContent = result.unit;
+            document.getElementById('interpretationText').textContent = result.interpretation;
+            
+            // Adicionar animação
+            resultsSection.classList.add('fade-in');
+        }
+
+        // LIMPAR RESULTADOS
+        function clearResults() {
+            // Resetar inputs
+            if (currentCalculator) {
+                currentCalculator.inputs.forEach(input => {
+                    const element = document.getElementById(input.id);
+                    if (element) {
+                        if (input.type === 'select') {
+                            element.value = input.defaultValue || '';
+                        } else {
+                            element.value = input.defaultValue || '';
+                            element.style.borderColor = '';
+                        }
+                    }
+                });
+            }
+            
+            // Ocultar resultados
+            document.getElementById('resultsSection').style.display = 'none';
+            
+            // Focar no primeiro input
+            if (currentCalculator && currentCalculator.inputs.length > 0) {
+                const firstInput = document.getElementById(currentCalculator.inputs[0].id);
+                if (firstInput) firstInput.focus();
+            }
+            
+            showMessage('Campos limpos. Pronto para novo cálculo.', 'success');
+        }
+
+        // ADICIONAR AO HISTÓRICO
+        function addToHistory(calcName, result) {
+            const historyItem = {
+                id: Date.now(),
+                calculator: calcName,
+                result: result.value,
+                unit: result.unit,
+                time: new Date().toLocaleTimeString('pt-BR', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                })
+            };
+            
+            calculationHistory.unshift(historyItem);
+            
+            // Manter apenas últimos 5 cálculos
+            if (calculationHistory.length > 5) {
+                calculationHistory = calculationHistory.slice(0, 5);
+            }
+        }
+
+        // MOSTRAR MENSAGEM
+        function showMessage(text, type) {
+            // Remover mensagem anterior se existir
+            const existingMessage = document.querySelector('.message');
+            if (existingMessage) existingMessage.remove();
+            
+            const message = document.createElement('div');
+            message.className = `message ${type}`;
+            message.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                ${text}
+            `;
+            
+            document.body.appendChild(message);
+            
+            // Remover após 3 segundos
+            setTimeout(() => {
+                if (message.parentNode) {
+                    message.remove();
+                }
+            }, 3000);
+        }
+
+        // VALIDAÇÃO EM TEMPO REAL
+        document.addEventListener('input', function(e) {
+            if (e.target.classList.contains('number-input')) {
+                const value = parseFloat(e.target.value);
+                const min = parseFloat(e.target.min);
+                const max = parseFloat(e.target.max);
+                
+                if (!isNaN(value)) {
+                    if ((!isNaN(min) && value < min) || (!isNaN(max) && value > max)) {
+                        e.target.style.borderColor = 'var(--warning)';
+                    } else {
+                        e.target.style.borderColor = '';
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
